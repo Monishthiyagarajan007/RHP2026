@@ -1,0 +1,42 @@
+#include<iostream>
+#include<vector>
+#define INF INT_MAX
+using namespace std;
+
+int find(vector<int>& segment, int node, int ql, int qr, int nl, int nr) {
+    if( ql > nr || qr < nl ) {
+        return INF;
+    }
+    if(ql <= nl && qr >= nr) {
+        return segment[node];
+    }
+    int mid = (nl+nr)/2;
+    int val1 = find(segment, 2*node, ql, qr, nl, mid);
+    int val2 = find(segment, 2*node+1, ql, qr, mid+1, nr);
+    return min(val1, val2);
+}
+int main(){
+	
+	int n, q;
+    cin >> n >> q;
+    int newN = 1;
+    while ( newN < n ) {
+        newN *= 2;
+    }
+    vector<int> segment(newN+newN, INF);
+    for (int i = newN; i < newN+n; i++) {
+        int x;
+        cin >> x;
+        segment[i] = x;
+    }
+    for (int i = newN-1; i > 0; i--) {
+        segment[i] = min(segment[2*i],segment[2*i+1]);
+    }
+
+    while(q--) {
+        int l, r;
+        cin >> l >> r;
+        cout << find(segment, 1, l, r, 1, newN) << '\n';
+    }
+	
+}
